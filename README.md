@@ -1,34 +1,38 @@
-# pip-chrome-extension
+# Simple PiP Helper
 
-Simple PiP Helper (MVP)
+A Chrome extension to easily request Picture-in-Picture for HTML5 videos on any page.
 
-This is a minimal Chrome Manifest V3 extension that:
-- On demand (user-triggered), injects a small PiP button overlay on HTML5 `<video>` elements in the active tab.
-- Provides an extension popup button and a keyboard command (Ctrl+Shift+P) to request Picture-in-Picture for the first detected video.
+## Features
 
-Usage
-1. Open a page with an HTML5 `<video>`.
-2. Click the extension icon and press "Enable PiP (first video)", or use the shortcut Ctrl+Shift+P.
-3. After the first run, an in-page PiP button overlay is added on videos (same tab).
+- Click the extension icon or use `Ctrl+Shift+P` to enable PiP on the first video
+- Overlay button appears on videos for quick access
+- Minimal permissions: only `activeTab` and `scripting`
+- Clean, simple implementation with no data collection
 
-Permissions
-- `activeTab`: access the active tab only after a user action (popup click / keyboard command).
-- `scripting`: inject the content script only on demand.
+## Installation
 
-Limitations
-- Designed for non-DRM HTML5 video. DRM-protected streams (Widevine/EME) usually cannot be mirrored or requested for PiP and are not supported.
-- Some sites may block `requestPictureInPicture()` or prevent scripts from accessing the real `<video>` element.
-
-Install locally
 1. Open `chrome://extensions`
 2. Enable "Developer mode"
-3. Click "Load unpacked" and select this repository folder (`pip-chrome-extension`)
+3. Click "Load unpacked" and select this folder
 
-Files
-- `manifest.json` - MV3 manifest
-- `content.js` - injected on demand; finds `<video>` and adds the PiP overlay + message handler
-- `service_worker.js` - injects `content.js` on demand and triggers PiP
-- `popup.html` / `popup.js` - popup UI to trigger PiP
+## Usage
 
-Notes
-- This project uses on-demand script injection (no persistent `host_permissions` / `content_scripts`), which typically helps with Chrome Web Store permission compliance.
+1. Open a page with an HTML5 `<video>` element
+2. Click the extension icon or press `Ctrl+Shift+P`
+3. The first video will enter Picture-in-Picture mode
+
+## Permissions
+
+- `activeTab`: Access the active tab only when you click the extension button
+- `scripting`: Inject content script on demand to enable PiP functionality
+
+## Privacy
+
+This extension does not collect any user data. See `PRIVACY.md` for details.
+
+## Files
+
+- `manifest.json` - Manifest V3 configuration
+- `service_worker.js` - Background service worker
+- `content.js` - Content script injected on demand
+- `popup.html` / `popup.js` - Extension popup UI
