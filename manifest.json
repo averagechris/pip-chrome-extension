@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Kampi's Picture-in-Picture",
-  "description": "Request Picture-in-Picture for HTML5 video on pages (non-DRM).",
-  "version": "0.1.2",
-  "short_name": "Kampi's PiP",
+  "name": "Simple PiP Helper",
+  "description": "Easily request Picture-in-Picture for HTML5 videos on any page.",
+  "version": "1.0.0",
+  "short_name": "PiP Helper",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -12,7 +12,7 @@
   "permissions": ["activeTab", "scripting"],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Kampi's PiP"
+    "default_title": "Simple PiP Helper"
   },
   "background": {
     "service_worker": "service_worker.js"
@@ -22,7 +22,7 @@
       "suggested_key": {
         "default": "Ctrl+Shift+P"
       },
-      "description": "Trigger PiP on first video"
+      "description": "Enable PiP on first video"
     }
   }
 }
