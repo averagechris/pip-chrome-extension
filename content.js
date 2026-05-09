@@ -1,4 +1,4 @@
-(function() {
+(() => {
   if (globalThis.__pipHelperInjected) return;
   globalThis.__pipHelperInjected = true;
 
@@ -12,7 +12,8 @@
     const btn = document.createElement('button');
     btn.className = PIP_BUTTON_CLASS;
     btn.setAttribute('aria-label', 'Picture in Picture');
-    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="14" y="15" width="6" height="5" rx="1" stroke="currentColor" stroke-width="1.6" fill="currentColor"/></svg>';
+    btn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="14" y="15" width="6" height="5" rx="1" stroke="currentColor" stroke-width="1.6" fill="currentColor"/></svg>';
 
     Object.assign(btn.style, {
       position: 'absolute',
@@ -26,7 +27,7 @@
       border: 'none',
       borderRadius: '4px',
       cursor: 'pointer',
-      pointerEvents: 'auto'
+      pointerEvents: 'auto',
     });
 
     const wrapper = document.createElement('div');
@@ -34,7 +35,7 @@
     Object.assign(wrapper.style, {
       position: 'absolute',
       pointerEvents: 'none',
-      zIndex: 2147483646
+      zIndex: 2147483646,
     });
 
     wrapper.appendChild(btn);
@@ -43,26 +44,29 @@
     function place() {
       try {
         const rect = video.getBoundingClientRect();
-        wrapper.style.top = (window.scrollY + rect.top) + 'px';
-        wrapper.style.left = (window.scrollX + rect.left) + 'px';
-        wrapper.style.width = rect.width + 'px';
-        wrapper.style.height = rect.height + 'px';
+        wrapper.style.top = `${window.scrollY + rect.top}px`;
+        wrapper.style.left = `${window.scrollX + rect.left}px`;
+        wrapper.style.width = `${rect.width}px`;
+        wrapper.style.height = `${rect.height}px`;
         btn.style.pointerEvents = 'auto';
         btn.style.position = 'absolute';
         btn.style.right = '10px';
         btn.style.bottom = '10px';
-      } catch (e) {}
+      } catch (_e) {}
     }
 
     const ro = new ResizeObserver(place);
-    try { ro.observe(video); } catch (e) {}
+    try {
+      ro.observe(video);
+    } catch (_e) {}
 
     place();
 
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       try {
-        if (document.pictureInPictureElement) await document.exitPictureInPicture();
+        if (document.pictureInPictureElement)
+          await document.exitPictureInPicture();
         await video.requestPictureInPicture();
       } catch (err) {
         console.warn('PiP request failed', err);
@@ -70,8 +74,12 @@
     });
 
     function cleanup() {
-      try { wrapper.remove(); } catch (e) {}
-      try { ro.disconnect(); } catch (e) {}
+      try {
+        wrapper.remove();
+      } catch (_e) {}
+      try {
+        ro.disconnect();
+      } catch (_e) {}
       delete video.dataset.pipHelper;
     }
 
@@ -82,30 +90,58 @@
   function findVideos() {
     try {
       const videos = document.querySelectorAll('video');
-      videos.forEach(v => {
+      videos.forEach((v) => {
         if (!v) return;
         if (v.readyState > 0) createButtonForVideo(v);
-        else v.addEventListener('loadedmetadata', () => createButtonForVideo(v), { once: true });
+        else
+          v.addEventListener('loadedmetadata', () => createButtonForVideo(v), {
+            once: true,
+          });
       });
-    } catch (e) {}
+    } catch (_e) {}
+  }
+
+  function getBestVideo() {
+    const videos = [...document.querySelectorAll('video')];
+    return videos
+      .filter((video) => {
+        const rect = video.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      })
+      .sort((a, b) => {
+        const aPlaying = !a.paused && !a.ended;
+        const bPlaying = !b.paused && !b.ended;
+        if (aPlaying !== bPlaying) return aPlaying ? -1 : 1;
+
+        const aRect = a.getBoundingClientRect();
+        const bRect = b.getBoundingClientRect();
+        return bRect.width * bRect.height - aRect.width * aRect.height;
+      })[0];
   }
 
   findVideos();
 
   const observer = new MutationObserver((mutations) => {
     for (const m of mutations) {
-      if (m.addedNodes && m.addedNodes.length) findVideos();
+      if (m.addedNodes?.length) findVideos();
     }
   });
   try {
-    observer.observe(document.documentElement || document.body, { childList: true, subtree: true });
-  } catch (e) {}
+    observer.observe(document.documentElement || document.body, {
+      childList: true,
+      subtree: true,
+    });
+  } catch (_e) {}
 
-  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+    if (msg && msg.action === 'ping-pip-helper') {
+      sendResponse({ success: true });
+      return;
+    }
+
     if (msg && msg.action === 'trigger-pip') {
       try {
-        const videos = document.querySelectorAll('video');
-        const video = videos[0];
+        const video = getBestVideo();
         if (!video) {
           sendResponse({ success: false, error: 'no-video' });
           return;
@@ -115,12 +151,12 @@
             await video.requestPictureInPicture();
             sendResponse({ success: true });
           } catch (e) {
-            sendResponse({ success: false, error: e.message || String(e) });
+            sendResponse({ success: false, error: e?.message || String(e) });
           }
         })();
         return true;
       } catch (e) {
-        sendResponse({ success: false, error: e.message || String(e) });
+        sendResponse({ success: false, error: e?.message || String(e) });
       }
     }
   });

@@ -1,10 +1,27 @@
 async function getActiveTabId() {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-  const tabId = tabs && tabs[0] && tabs[0].id;
+  const tabId = tabs?.[0]?.id;
   return typeof tabId === 'number' ? tabId : null;
 }
 
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+async function ensureContentScript(tabId) {
+  try {
+    await chrome.tabs.sendMessage(tabId, { action: 'ping-pip-helper' });
+  } catch (_e) {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      files: ['content.js'],
+    });
+  }
+}
+
+async function triggerPip(tabId) {
+  await ensureContentScript(tabId);
+  const resp = await chrome.tabs.sendMessage(tabId, { action: 'trigger-pip' });
+  return resp && typeof resp === 'object' ? resp : { success: true };
+}
+
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg && msg.action === 'trigger-pip-active-tab') {
     (async () => {
       try {
@@ -13,10 +30,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           sendResponse({ success: false, error: 'no-active-tab' });
           return;
         }
-        const resp = await chrome.tabs.sendMessage(tabId, { action: 'trigger-pip' });
-        sendResponse(resp && typeof resp === 'object' ? resp : { success: true });
+        sendResponse(await triggerPip(tabId));
       } catch (e) {
-        sendResponse({ success: false, error: e && e.message ? e.message : String(e) });
+        sendResponse({
+          success: false,
+          error: e?.message ? e.message : String(e),
+        });
       }
     })();
     return true;
@@ -28,7 +47,7 @@ chrome.commands.onCommand.addListener(async (command) => {
   try {
     const tabId = await getActiveTabId();
     if (!tabId) return;
-    await chrome.tabs.sendMessage(tabId, { action: 'trigger-pip' });
+    await triggerPip(tabId);
   } catch (e) {
     console.warn('PiP command failed', e);
   }

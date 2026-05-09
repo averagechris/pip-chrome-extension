@@ -1,0 +1,17 @@
+{
+  "name": "simple-pip-helper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A minimal Chrome extension for HTML5 Picture-in-Picture.",
+  "scripts": {
+    "validate": "node scripts/validate.js",
+    "lint": "node scripts/biome.js check",
+    "format": "node scripts/biome.js format --write",
+    "format:check": "node scripts/biome.js check --linter-enabled=false",
+    "package": "node scripts/package.js",
+    "package:check": "node scripts/package.js --check",
+    "test": "node scripts/smoke-test.js",
+    "check": "npm run validate && npm run format:check && npm run lint && npm run package:check && npm test"
+  },
+  "devDependencies": {}
+}

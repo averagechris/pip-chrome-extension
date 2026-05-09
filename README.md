@@ -30,6 +30,22 @@ A Chrome extension to easily request Picture-in-Picture for HTML5 videos on any 
 
 This extension does not collect any user data. See `PRIVACY.md` for details.
 
+## Development checks
+
+This repository includes a Nix flake dev shell. If you use `direnv`, allow it once after cloning:
+
+```sh
+direnv allow
+```
+
+Run the validation suite before publishing changes:
+
+```sh
+npm run check
+```
+
+This validates the Chrome manifest, required packaged files, minimal permission set, icon references, JavaScript syntax, formatting, linting, package contents, and Chromium smoke test. The same command is configured in `.jj-lint.toml` so `jj lint`/pre-push linting runs it from the dev shell.
+
 ## Files
 
 - `manifest.json` - Manifest V3 configuration

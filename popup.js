@@ -4,8 +4,8 @@ document.getElementById('pip').addEventListener('click', async () => {
       console.error('PiP error:', chrome.runtime.lastError.message);
       return;
     }
-    if (!resp || !resp.success) {
-      console.error('PiP failed:', resp && resp.error);
+    if (!resp?.success) {
+      console.error('PiP failed:', resp?.error);
     }
   });
 });
