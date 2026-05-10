@@ -30,6 +30,10 @@ A Chrome extension to easily request Picture-in-Picture for HTML5 videos on any 
 
 This extension does not collect any user data. See `PRIVACY.md` for details.
 
+## License
+
+MIT. See `LICENSE` for details.
+
 ## Development checks
 
 This repository includes a Nix flake dev shell. If you use `direnv`, allow it once after cloning:

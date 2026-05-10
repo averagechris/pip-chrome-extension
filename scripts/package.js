@@ -15,6 +15,7 @@ const packageFiles = new Set([
   'service_worker.js',
   manifest.action?.default_popup || 'popup.html',
   'popup.js',
+  'LICENSE',
   'PRIVACY.md',
   'README.md',
   ...Object.values(manifest.icons || {}),
