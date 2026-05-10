@@ -4,6 +4,46 @@
 
   const PIP_BUTTON_CLASS = 'pip-helper-btn';
   const WRAPPER_CLASS = 'pip-helper-wrapper';
+  const videoCleanups = new WeakMap();
+
+  function isVisibleVideo(video) {
+    const rect = video.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  }
+
+  function compareVideos(a, b) {
+    const aPlaying = !a.paused && !a.ended;
+    const bPlaying = !b.paused && !b.ended;
+    if (aPlaying !== bPlaying) return aPlaying ? -1 : 1;
+
+    const aRect = a.getBoundingClientRect();
+    const bRect = b.getBoundingClientRect();
+    return bRect.width * bRect.height - aRect.width * aRect.height;
+  }
+
+  function getBestVideo(videos = document.querySelectorAll('video')) {
+    return [...videos].filter(isVisibleVideo).sort(compareVideos)[0];
+  }
+
+  async function requestVideoPip(video) {
+    video.dispatchEvent(
+      new CustomEvent('pip-helper:request', { bubbles: true })
+    );
+    if (document.pictureInPictureElement) await document.exitPictureInPicture();
+    await video.requestPictureInPicture();
+  }
+
+  function createScanScheduler(scan) {
+    let scanScheduled = false;
+    return () => {
+      if (scanScheduled) return;
+      scanScheduled = true;
+      requestAnimationFrame(() => {
+        scanScheduled = false;
+        scan();
+      });
+    };
+  }
 
   function createButtonForVideo(video) {
     if (!video || video.dataset.pipHelper) return;
@@ -62,19 +102,10 @@
 
     place();
 
-    async function requestPip() {
-      video.dispatchEvent(
-        new CustomEvent('pip-helper:request', { bubbles: true })
-      );
-      if (document.pictureInPictureElement)
-        await document.exitPictureInPicture();
-      await video.requestPictureInPicture();
-    }
-
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       try {
-        await requestPip();
+        await requestVideoPip(video);
       } catch (err) {
         console.warn('PiP request failed', err);
       }
@@ -88,10 +119,25 @@
         ro.disconnect();
       } catch (_e) {}
       delete video.dataset.pipHelper;
+      videoCleanups.delete(video);
     }
 
+    videoCleanups.set(video, cleanup);
     video.addEventListener('emptied', cleanup);
     video.addEventListener('abort', cleanup);
+  }
+
+  function cleanupRemovedVideos(nodes) {
+    for (const node of nodes) {
+      if (node instanceof HTMLVideoElement) {
+        videoCleanups.get(node)?.();
+      }
+      if (node.querySelectorAll) {
+        node.querySelectorAll('video').forEach((video) => {
+          videoCleanups.get(video)?.();
+        });
+      }
+    }
   }
 
   function findVideos() {
@@ -108,29 +154,14 @@
     } catch (_e) {}
   }
 
-  function getBestVideo() {
-    const videos = [...document.querySelectorAll('video')];
-    return videos
-      .filter((video) => {
-        const rect = video.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0;
-      })
-      .sort((a, b) => {
-        const aPlaying = !a.paused && !a.ended;
-        const bPlaying = !b.paused && !b.ended;
-        if (aPlaying !== bPlaying) return aPlaying ? -1 : 1;
-
-        const aRect = a.getBoundingClientRect();
-        const bRect = b.getBoundingClientRect();
-        return bRect.width * bRect.height - aRect.width * aRect.height;
-      })[0];
-  }
-
   findVideos();
+
+  const scheduleFindVideos = createScanScheduler(findVideos);
 
   const observer = new MutationObserver((mutations) => {
     for (const m of mutations) {
-      if (m.addedNodes?.length) findVideos();
+      if (m.addedNodes?.length) scheduleFindVideos();
+      if (m.removedNodes?.length) cleanupRemovedVideos(m.removedNodes);
     }
   });
   try {
@@ -155,10 +186,7 @@
         }
         (async () => {
           try {
-            video.dispatchEvent(
-              new CustomEvent('pip-helper:request', { bubbles: true })
-            );
-            await video.requestPictureInPicture();
+            await requestVideoPip(video);
             sendResponse({ success: true });
           } catch (e) {
             sendResponse({ success: false, error: e?.message || String(e) });
@@ -170,4 +198,15 @@
       }
     }
   });
+
+  if (globalThis.__pipHelperTestMode) {
+    globalThis.__pipHelper = {
+      compareVideos,
+      createScanScheduler,
+      cleanupRemovedVideos,
+      getBestVideo,
+      isVisibleVideo,
+      requestVideoPip,
+    };
+  }
 })();
