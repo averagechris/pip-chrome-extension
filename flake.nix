@@ -125,9 +125,7 @@
         pkgs,
         ...
       }: let
-        cfg = config.programs.simple-pip-helper;
-      in {
-        options.programs.simple-pip-helper = {
+        browserModule = defaultInstallPath: {
           enable = lib.mkEnableOption "Simple PiP Helper Chrome extension";
 
           package = lib.mkOption {
@@ -139,16 +137,38 @@
 
           installPath = lib.mkOption {
             type = lib.types.str;
-            default = "simple-pip-helper";
-            description = "Path under XDG data home where the unpacked extension is linked.";
+            default = defaultInstallPath;
+            description = ''
+              Path under XDG config home where the unpacked extension is linked.
+
+              After enabling this option and rebuilding Home Manager, load the
+              extension once from the browser UI with Developer mode → Load
+              unpacked, selecting this path under `$XDG_CONFIG_HOME`. The
+              browser should remember the stable symlink path for future Home
+              Manager rebuilds.
+            '';
           };
         };
 
-        config = lib.mkIf cfg.enable {
-          xdg.dataFile.${cfg.installPath}.source = "${cfg.package}/share/${pname}";
+        linkExtension = cfg:
+          lib.mkIf cfg.enable {
+            xdg.configFile.${cfg.installPath} = {
+              source = "${cfg.package}/share/${pname}";
+            };
+          };
+      in {
+        options.programs = {
+          chromium.extension-simple-pip-helper = browserModule "chromium/simple-pip-helper";
+          ungoogled-chromium.extension-simple-pip-helper = browserModule "chromium/simple-pip-helper";
+          helium.extension-simple-pip-helper = browserModule "net.imput.helium/simple-pip-helper";
         };
-      };
 
+        config = lib.mkMerge [
+          (linkExtension config.programs.chromium.extension-simple-pip-helper)
+          (linkExtension config.programs.ungoogled-chromium.extension-simple-pip-helper)
+          (linkExtension config.programs.helium.extension-simple-pip-helper)
+        ];
+      };
       default = simple-pip-helper;
     };
   };
