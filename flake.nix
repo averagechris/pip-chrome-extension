@@ -28,6 +28,8 @@
           alejandra
           biome
           chromium
+          playwright-test
+          xvfb-run
           zip
         ];
 

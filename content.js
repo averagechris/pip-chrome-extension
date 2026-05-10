@@ -62,12 +62,19 @@
 
     place();
 
+    async function requestPip() {
+      video.dispatchEvent(
+        new CustomEvent('pip-helper:request', { bubbles: true })
+      );
+      if (document.pictureInPictureElement)
+        await document.exitPictureInPicture();
+      await video.requestPictureInPicture();
+    }
+
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       try {
-        if (document.pictureInPictureElement)
-          await document.exitPictureInPicture();
-        await video.requestPictureInPicture();
+        await requestPip();
       } catch (err) {
         console.warn('PiP request failed', err);
       }
@@ -148,6 +155,9 @@
         }
         (async () => {
           try {
+            video.dispatchEvent(
+              new CustomEvent('pip-helper:request', { bubbles: true })
+            );
             await video.requestPictureInPicture();
             sendResponse({ success: true });
           } catch (e) {

@@ -10,7 +10,7 @@
     "format:check": "node scripts/biome.js check --linter-enabled=false",
     "package": "node scripts/package.js",
     "package:check": "node scripts/package.js --check",
-    "test": "node scripts/smoke-test.js",
+    "test": "xvfb-run -d playwright test",
     "check": "npm run validate && npm run format:check && npm run lint && npm run package:check && npm test"
   },
   "devDependencies": {}

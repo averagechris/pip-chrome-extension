@@ -12,6 +12,8 @@ const ignoredDirectories = new Set([
   '.direnv',
   'dist',
   'node_modules',
+  'playwright-report',
+  'test-results',
 ]);
 const checkedExtensions = new Set(['.js', '.json', '.html', '.md']);
 const checkedNames = new Set(['biome.json']);
