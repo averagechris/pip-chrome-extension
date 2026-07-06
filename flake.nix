@@ -41,7 +41,7 @@
         inherit pname;
         version = manifest.version;
 
-        src = ./.;
+        src = self;
         nativeBuildInputs = [pkgs.zip];
 
         installPhase =
