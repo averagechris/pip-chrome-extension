@@ -10,6 +10,7 @@
 ## No Data Collection
 
 This extension does not:
+
 - Track your browsing activity
 - Collect personal information
 - Send data to any servers
