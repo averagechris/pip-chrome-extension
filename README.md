@@ -69,7 +69,7 @@ The flake also provides a Home Manager module:
 
 ```nix
 {
-  inputs.pip-chrome-extension.url = "github:chrisdone/pip-chrome-extension";
+  inputs.pip-chrome-extension.url = "github:averagechris/pip-chrome-extension";
 
   outputs = { pip-chrome-extension, ... }: {
     homeConfigurations.example = home-manager.lib.homeManagerConfiguration {

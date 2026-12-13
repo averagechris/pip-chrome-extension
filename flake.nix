@@ -66,7 +66,7 @@
 
         meta = {
           description = manifest.description;
-          homepage = "https://github.com/chrisdone/pip-chrome-extension";
+          homepage = "https://github.com/averagechris/pip-chrome-extension";
           license = lib.licenses.mit;
           platforms = lib.platforms.all;
         };
